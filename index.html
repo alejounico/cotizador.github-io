@@ -1,346 +1,466 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cotizador iCard Colombia</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cotizador iCard - COMPLETO</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js"></script>
+
     <style>
+        :root {
+            --green: #c8ff4a;
+            --accent: #1b76bc;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f0f0f0;
-            color: #121212;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 20px;
+            -webkit-font-smoothing: antialiased;
         }
-        .container {
-            background-color: #ffffff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 800px;
+
+        .cotizacion-container {
+            width: 21.59cm;
+            min-height: 27.94cm;
+            margin: 0 auto;
+            background: #fff;
+            padding: 18mm;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, .12);
+            box-sizing: border-box;
         }
+
         h1 {
-            color: #000000; /* Título en color negro */
             text-align: center;
-            font-size: 2.5em;
-            margin-bottom: 10px;
+            margin: 0 0 12px 0;
+            font-size: 22px;
         }
-        h1 span {
-            font-weight: normal;
+
+        .row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
         }
-        .form-section {
-            margin-bottom: 25px;
+
+        .col {
+            flex: 1;
         }
+
         label {
             display: block;
-            margin-bottom: 8px;
-            color: #121212;
-            font-weight: bold;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 13px;
         }
-        .required-label::after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
+
         input[type="text"],
         input[type="email"],
         input[type="number"],
-        select {
+        select,
+        textarea {
             width: 100%;
-            padding: 15px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-            background-color: #f9f9f9;
-            color: #121212;
+            padding: 8px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
             box-sizing: border-box;
-            font-size: 1.1em;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
-            cursor: pointer;
-            transition: border-color 0.3s;
         }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #c8ff4a;
+
+        textarea {
+            resize: vertical;
         }
-        .product-list {
+
+        .products {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
         }
-        .product-item {
-            background-color: #f9f9f9;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            border: 1px solid #e0e0e0;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .product-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        .product-item h3 {
-            margin-top: 0;
-            color: #121212;
-            font-size: 1.2em;
-        }
-        .product-item label {
-            color: #555;
-            font-weight: normal;
-            font-size: 0.9em;
-        }
-        .product-item input[type="number"] {
-            width: 100%;
+
+        .product {
             padding: 10px;
-            margin-top: 8px;
-            text-align: center;
-            background-color: #ffffff;
-            border: 1px solid #e0e0e0;
-            color: #121212;
-        }
-        button {
-            width: 100%;
-            padding: 15px;
-            background-color: #c8ff4a;
-            color: #121212;
-            border: none;
-            border-radius: 5px;
-            font-size: 1.2em;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 20px;
-            transition: background-color 0.3s, transform 0.2s;
-        }
-        button:hover {
-            background-color: #b8ea45;
-            transform: scale(1.02);
-        }
-        #summary {
-            margin-top: 30px;
-            background-color: #f9f9f9;
-            padding: 20px;
+            border: 1px solid #e5e7eb;
             border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            background: #fafafa;
         }
-        #summary h2 {
-            color: #c8ff4a;
-            border-bottom: 2px solid #c8ff4a;
-            padding-bottom: 10px;
+
+        .controls {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
         }
-        .summary-item {
+
+        button {
+            background: var(--accent);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        button.secondary {
+            background: #6b7280;
+        }
+
+        #summary {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e6eef8;
+            min-height: 40px;
+        }
+
+        .summary-row {
             display: flex;
             justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e0e0e0;
-            font-size: 1.1em;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e6eef8;
         }
-        .summary-item:last-child {
+
+        .summary-row:last-child {
             border-bottom: none;
         }
-        .summary-total {
-            font-weight: bold;
-            font-size: 1.4em;
-            color: #c8ff4a;
-            margin-top: 15px;
-        }
-        #currentDate {
-            text-align: right;
-            font-size: 0.9em;
-            color: #121212;
-            margin-top: -15px;
-            margin-bottom: 25px;
-            font-weight: bold;
-        }
-        .checkbox-container {
+
+        .totals {
             display: flex;
-            align-items: center;
-            margin-top: 10px;
-            color: #121212;
-            font-weight: normal;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-weight: 800;
+            font-size: 16px;
+            color: #0b6b9a;
         }
-        .checkbox-container input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            margin-right: 10px;
-            cursor: pointer;
+
+        .note {
+            font-size: 12px;
+            color: #555;
+            margin-top: 8px;
         }
-        .file-upload-container {
-            margin-top: 20px;
+
+        @media print {
+            body {
+                margin: 0;
+                background: white;
+            }
+
+            .cotizacion-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 18mm;
+                width: 21.59cm;
+                min-height: 27.94cm;
+            }
+
+            button,
+            input[type=file] {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
+    <div class="cotizacion-container">
+        <h1>iCard. - Cotizador</h1>
 
-<div class="container">
-    <h1>iCard<span>.</span> Cotizador</h1>
-
-    <div class="form-section">
-        <label for="clientName">Nombre de la Empresa:</label>
-        <input type="text" id="clientName" placeholder="Ej: iCard Colombia SAS">
-    </div>
-    <div class="form-section">
-        <label for="clientNit">NIT de la Empresa:</label>
-        <input type="text" id="clientNit" placeholder="Ej: 900.123.456-7">
-    </div>
-    <div class="form-section">
-        <label for="contactName" class="required-label">Nombre de Contacto:</label>
-        <input type="text" id="contactName" placeholder="Ej: Mario González" required>
-    </div>
-    <div class="form-section">
-        <label for="contactPhone" class="required-label">Celular de Contacto:</label>
-        <input type="text" id="contactPhone" placeholder="Ej: +57 300 123 4567" required>
-    </div>
-    <div class="form-section">
-        <label for="clientEmail">Email de Contacto:</label>
-        <input type="email" id="clientEmail" placeholder="Ej: monarcacotiza@gmail.com">
-    </div>
-
-    <div class="form-section">
-        <label for="comercialSelect">Seleccionar Comercial:</label>
-        <select id="comercialSelect">
-            <option value="angela">Angela Cortes</option>
-            <option value="alejandro">Alejandro Delgado</option>
-        </select>
-    </div>
-
-    <div id="currentDate"></div>
-
-    <div class="product-list">
-        <div class="product-item">
-            <h3>Tarjeta Personalizada</h3>
-            <label for="qtyPersonalizada">Cantidad:</label>
-            <input type="number" id="qtyPersonalizada" min="0" value="0" oninput="updateSummary()">
+        <div class="row">
+            <div class="col">
+                <label for="clientName">Nombre de la Empresa</label>
+                <input id="clientName" type="text" placeholder="Ej: iCard Colombia SAS">
+            </div>
+            <div class="col">
+                <label for="clientNit">NIT</label>
+                <input id="clientNit" type="text" placeholder="Ej: 900.123.456-7">
+            </div>
         </div>
-        <div class="product-item">
-            <h3>Tarjeta Estándar</h3>
-            <label for="qtyEstandar">Cantidad:</label>
-            <input type="number" id="qtyEstandar" min="0" value="0" oninput="updateSummary()">
+
+        <div class="row">
+            <div class="col">
+                <label for="contactName">Nombre contacto <span style="color:#ef4444">*</span></label>
+                <input id="contactName" type="text" placeholder="Ej: Mario González">
+            </div>
+            <div class="col">
+                <label for="contactPhone">Celular contacto <span style="color:#ef4444">*</span></label>
+                <input id="contactPhone" type="text" placeholder="+57 300 123 4567">
+            </div>
         </div>
-        <div class="product-item">
-            <h3>Tarjeta Digital</h3>
-            <label for="qtyDigital">Cantidad:</label>
-            <input type="number" id="qtyDigital" min="0" value="0" oninput="updateSummary()">
+
+        <div class="row">
+            <div class="col">
+                <label for="clientEmail">Email</label>
+                <input id="clientEmail" type="email" placeholder="ejemplo@correo.com">
+            </div>
+            <div class="col">
+                <label for="comercialSelect">Seleccionar Comercial</label>
+                <select id="comercialSelect">
+                    <option value="angela">Angela Cortes</option>
+                    <option value="alejandro">Alejandro Delgado</option>
+                </select>
+            </div>
         </div>
-        <div class="product-item">
-            <h3>Manilla NFC</h3>
-            <label for="qtyManillaNFC">Cantidad:</label>
-            <input type="number" id="qtyManillaNFC" min="0" value="0" oninput="updateSummary()">
+
+        <div id="currentDate" style="text-align:right; margin-bottom:6px; font-weight:600;"></div>
+
+        <h3 style="margin-top:6px;">Productos</h3>
+        <div class="products" role="list">
+            <div class="product" role="listitem">
+                <label>Tarjeta Personalizada</label>
+                <input id="qtyPersonalizada" type="number" min="0" value="0">
+            </div>
+            <div class="product" role="listitem">
+                <label>Tarjeta Estándar</label>
+                <input id="qtyEstandar" type="number" min="0" value="0">
+            </div>
+            <div class="product" role="listitem">
+                <label>Tarjeta Digital</label>
+                <input id="qtyDigital" type="number" min="0" value="0">
+            </div>
+            <div class="product" role="listitem">
+                <label>Manilla NFC</label>
+                <input id="qtyManillaNFC" type="number" min="0" value="0">
+            </div>
+            <div class="product" role="listitem">
+                <label>Tag NFC</label>
+                <input id="qtyTagNFC" type="number" min="0" value="0">
+            </div>
+            <div class="product" role="listitem">
+                <label>Hablador NFC</label>
+                <input id="qtyHabladorNFC" type="number" min="0" value="0">
+            </div>
+            <div class="product" role="listitem">
+                <label>Duplicado</label>
+                <input id="qtyDuplicado" type="number" min="0" value="0">
+            </div>
+            <div class="product" role="listitem">
+                <label>Tarjeta Redes Sociales</label>
+                <input id="qtyTarjetaRedes" type="number" min="0" value="0">
+            </div>
         </div>
-        <div class="product-item">
-            <h3>Tag NFC</h3>
-            <label for="qtyTagNFC">Cantidad:</label>
-            <input type="number" id="qtyTagNFC" min="0" value="0" oninput="updateSummary()">
+
+        <div style="margin-top:10px;">
+            <label style="display:flex; gap:8px; align-items:center;">
+                <input id="costoAnualCheckbox" type="checkbox" checked>
+                <span>Incluir nota de costo anual posterior a 3 años</span>
+            </label>
         </div>
-        <div class="product-item">
-            <h3>Hablador NFC</h3>
-            <label for="qtyHabladorNFC">Cantidad:</label>
-            <input type="number" id="qtyHabladorNFC" min="0" value="0" oninput="updateSummary()">
+
+        <div style="margin-top:10px;">
+            <label>Adjuntar PDF para combinar (opcional)</label>
+            <input id="uploadPdf" type="file" accept="application/pdf">
         </div>
-        <div class="product-item">
-            <h3>Duplicado</h3>
-            <label for="qtyDuplicado">Cantidad:</label>
-            <input type="number" id="qtyDuplicado" min="0" value="0" oninput="updateSummary()">
+
+        <div class="controls">
+            <button id="pdfButton" type="button">Generar Cotización en PDF</button>
+            <button id="printButton" type="button" class="secondary">Imprimir (vista carta)</button>
         </div>
-        <div class="product-item">
-            <h3>Tarjeta Redes Sociales</h3>
-            <label for="qtyTarjetaRedes">Cantidad:</label>
-            <input type="number" id="qtyTarjetaRedes" min="0" value="0" oninput="updateSummary()">
-        </div>
+
+        <div id="summary" aria-live="polite"></div>
     </div>
 
-    <div class="form-section">
-        <label class="checkbox-container">
-            <input type="checkbox" id="costoAnualCheckbox" checked onchange="updateSummary()">
-            Incluir nota de costo anual posterior a los 3 años.
-        </label>
-    </div>
-
-    <div class="file-upload-container">
-        <label for="uploadPdf">Adjuntar PDF adicional:</label>
-        <input type="file" id="uploadPdf" accept="application/pdf">
-    </div>
-
-    <div id="summary" style="display:none;">
-        <h2>Resumen de Cotización</h2>
-        <div id="summaryDetails"></div>
-        <div class="summary-item summary-total">
-            <span>VALOR TOTAL</span>
-            <span id="grandTotal">$0</span>
-        </div>
-    </div>
-
-    <button id="pdfButton">Generar Cotización en PDF</button>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js"></script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const { jsPDF } = window.jspdf;
-        const { PDFDocument } = window.PDFLib;
-
+    <script>
+        /* -------------------------
+            Precios y comerciales
+            ------------------------- */
         const pricing = {
             personalizada: [
-                { max: 5, price: 150000, discount: "0%" },
-                { max: 12, price: 127500, discount: "15%" },
-                { max: 20, price: 120000, discount: "20%" },
-                { max: 30, price: 112500, discount: "25%" },
-                { max: Infinity, price: 105000, discount: "30%" }
+                {
+                    max: 5,
+                    price: 150000,
+                    discount: "0%"
+                },
+                {
+                    max: 12,
+                    price: 127500,
+                    discount: "15%"
+                },
+                {
+                    max: 20,
+                    price: 120000,
+                    discount: "20%"
+                },
+                {
+                    max: 30,
+                    price: 112500,
+                    discount: "25%"
+                },
+                {
+                    max: Infinity,
+                    price: 105000,
+                    discount: "30%"
+                }
             ],
             estandar: [
-                { max: 5, price: 120000, discount: "0%" },
-                { max: 12, price: 102000, discount: "15%" },
-                { max: 20, price: 96000, discount: "20%" },
-                { max: 30, price: 90000, discount: "25%" },
-                { max: Infinity, price: 84000, discount: "30%" }
+                {
+                    max: 5,
+                    price: 120000,
+                    discount: "0%"
+                },
+                {
+                    max: 12,
+                    price: 102000,
+                    discount: "15%"
+                },
+                {
+                    max: 20,
+                    price: 96000,
+                    discount: "20%"
+                },
+                {
+                    max: 30,
+                    price: 90000,
+                    discount: "25%"
+                },
+                {
+                    max: Infinity,
+                    price: 84000,
+                    discount: "30%"
+                }
             ],
             digital: [
-                { max: 5, price: 100000, discount: "0%" },
-                { max: 12, price: 85000, discount: "15%" },
-                { max: 20, price: 80000, discount: "20%" },
-                { max: 30, price: 75000, discount: "25%" },
-                { max: Infinity, price: 70000, discount: "30%" }
+                {
+                    max: 5,
+                    price: 100000,
+                    discount: "0%"
+                },
+                {
+                    max: 12,
+                    price: 85000,
+                    discount: "15%"
+                },
+                {
+                    max: 20,
+                    price: 80000,
+                    discount: "20%"
+                },
+                {
+                    max: 30,
+                    price: 75000,
+                    discount: "25%"
+                },
+                {
+                    max: Infinity,
+                    price: 70000,
+                    discount: "30%"
+                }
             ],
             manillaNFC: [
-                { max: 5, price: 150000, discount: "0%" },
-                { max: 12, price: 127500, discount: "15%" },
-                { max: 20, price: 120000, discount: "20%" },
-                { max: 30, price: 112500, discount: "25%" },
-                { max: Infinity, price: 105000, discount: "30%" }
+                {
+                    max: 5,
+                    price: 150000,
+                    discount: "0%"
+                },
+                {
+                    max: 12,
+                    price: 127500,
+                    discount: "15%"
+                },
+                {
+                    max: 20,
+                    price: 120000,
+                    discount: "20%"
+                },
+                {
+                    max: 30,
+                    price: 112500,
+                    discount: "25%"
+                },
+                {
+                    max: Infinity,
+                    price: 105000,
+                    discount: "30%"
+                }
             ],
             tagNFC: [
-                { max: 5, price: 30000, discount: "0%" },
-                { max: 12, price: 25500, discount: "15%" },
-                { max: 20, price: 24000, discount: "20%" },
-                { max: 30, price: 22500, discount: "25%" },
-                { max: Infinity, price: 21000, discount: "30%" }
+                {
+                    max: 5,
+                    price: 30000,
+                    discount: "0%"
+                },
+                {
+                    max: 12,
+                    price: 25500,
+                    discount: "15%"
+                },
+                {
+                    max: 20,
+                    price: 24000,
+                    discount: "20%"
+                },
+                {
+                    max: 30,
+                    price: 22500,
+                    discount: "25%"
+                },
+                {
+                    max: Infinity,
+                    price: 21000,
+                    discount: "30%"
+                }
             ],
             habladorNFC: [
-                { max: 5, price: 40000, discount: "0%" },
-                { max: 12, price: 34000, discount: "15%" },
-                { max: 20, price: 32000, discount: "20%" },
-                { max: 30, price: 30000, discount: "25%" },
-                { max: Infinity, price: 28000, discount: "30%" }
+                {
+                    max: 5,
+                    price: 40000,
+                    discount: "0%"
+                },
+                {
+                    max: 12,
+                    price: 34000,
+                    discount: "15%"
+                },
+                {
+                    max: 20,
+                    price: 32000,
+                    discount: "20%"
+                },
+                {
+                    max: 30,
+                    price: 30000,
+                    discount: "25%"
+                },
+                {
+                    max: Infinity,
+                    price: 28000,
+                    discount: "30%"
+                }
             ],
             duplicado: [
-                { max: Infinity, price: 40000, discount: "0%" }
+                {
+                    max: Infinity,
+                    price: 40000,
+                    discount: "0%"
+                }
             ],
             tarjetaRedes: [
-                { max: 5, price: 60000, discount: "0%" },
-                { max: 12, price: 51000, discount: "15%" },
-                { max: 20, price: 48000, discount: "20%" },
-                { max: 30, price: 45000, discount: "25%" },
-                { max: Infinity, price: 42000, discount: "30%" }
+                {
+                    max: 5,
+                    price: 60000,
+                    discount: "0%"
+                },
+                {
+                    max: 12,
+                    price: 51000,
+                    discount: "15%"
+                },
+                {
+                    max: 20,
+                    price: 48000,
+                    discount: "20%"
+                },
+                {
+                    max: 30,
+                    price: 45000,
+                    discount: "25%"
+                },
+                {
+                    max: Infinity,
+                    price: 42000,
+                    discount: "30%"
+                }
             ]
         };
 
@@ -359,20 +479,31 @@
             }
         };
 
+        /* ---------- formateo ---------- */
         function formatCurrency(value) {
-            return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(value);
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0
+            }).format(value);
         }
 
         function formatNumber(value) {
-            return new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 }).format(value);
+            return new Intl.NumberFormat('es-CO', {
+                minimumFractionDigits: 0
+            }).format(value);
         }
 
         function getPriceInfo(type, quantity) {
-            if (quantity <= 0) return { price: 0, discount: "0%" };
+            if (quantity <= 0) return {
+                price: 0,
+                discount: "0%"
+            };
             const tiers = pricing[type];
-            return tiers.find(tier => quantity <= tier.max) || tiers[tiers.length - 1];
+            return tiers.find(t => quantity <= t.max) || tiers[tiers.length - 1];
         }
 
+        /* ---------- obtener datos de la cotización ---------- */
         function getQuoteData() {
             const qtyPersonalizada = parseInt(document.getElementById('qtyPersonalizada').value) || 0;
             const qtyEstandar = parseInt(document.getElementById('qtyEstandar').value) || 0;
@@ -382,258 +513,485 @@
             const qtyHabladorNFC = parseInt(document.getElementById('qtyHabladorNFC').value) || 0;
             const qtyDuplicado = parseInt(document.getElementById('qtyDuplicado').value) || 0;
             const qtyTarjetaRedes = parseInt(document.getElementById('qtyTarjetaRedes').value) || 0;
-            
-            const items = [
-                { name: "Tarjeta Personalizada", qty: qtyPersonalizada, type: "personalizada" },
-                { name: "Tarjeta Estándar", qty: qtyEstandar, type: "estandar" },
-                { name: "Tarjeta Digital", qty: qtyDigital, type: "digital" },
-                { name: "Manilla NFC", qty: qtyManillaNFC, type: "manillaNFC" },
-                { name: "Tag NFC", qty: qtyTagNFC, type: "tagNFC" },
-                { name: "Hablador NFC", qty: qtyHabladorNFC, type: "habladorNFC" },
-                { name: "Duplicado", qty: qtyDuplicado, type: "duplicado" },
-                { name: "Tarjeta Redes Sociales", qty: qtyTarjetaRedes, type: "tarjetaRedes" }
-            ].filter(item => item.qty > 0);
+
+            const items = [{
+                name: "Tarjeta Personalizada NFC",
+                qty: qtyPersonalizada,
+                type: "personalizada"
+            }, {
+                name: "Tarjeta Estándar NFC",
+                qty: qtyEstandar,
+                type: "estandar"
+            }, {
+                name: "Tarjeta Digital",
+                qty: qtyDigital,
+                type: "digital"
+            }, {
+                name: "Manilla NFC",
+                qty: qtyManillaNFC,
+                type: "manillaNFC"
+            }, {
+                name: "Tag NFC",
+                qty: qtyTagNFC,
+                type: "tagNFC"
+            }, {
+                name: "Hablador NFC",
+                qty: qtyHabladorNFC,
+                type: "habladorNFC"
+            }, {
+                name: "Duplicado NFC",
+                qty: qtyDuplicado,
+                type: "duplicado"
+            }, {
+                name: "Tarjeta Redes Sociales NFC",
+                qty: qtyTarjetaRedes,
+                type: "tarjetaRedes"
+            }].filter(i => i.qty > 0);
 
             let grandTotal = 0;
+            let totalDiscountValue = 0;
+            let subtotalWithoutDiscount = 0;
+
             const quoteItems = items.map(item => {
                 const priceInfo = getPriceInfo(item.type, item.qty);
+                const basePrice = pricing[item.type][0].price;
+                const subtotalNoDisc = item.qty * basePrice;
                 const subtotal = item.qty * priceInfo.price;
+                const discountValue = subtotalNoDisc - subtotal;
+
+                subtotalWithoutDiscount += subtotalNoDisc;
                 grandTotal += subtotal;
+                totalDiscountValue += discountValue;
+
                 return {
                     description: item.name,
                     quantity: item.qty,
                     unitPrice: priceInfo.price,
                     discount: priceInfo.discount,
+                    discountValue,
+                    subtotalNoDisc,
                     total: subtotal
                 };
             });
-            return { quoteItems, grandTotal };
+
+            return {
+                quoteItems,
+                subtotalWithoutDiscount,
+                totalDiscountValue,
+                grandTotal
+            };
         }
 
+        /* ---------- actualizar resumen HTML ---------- */
         function updateSummary() {
-            const { quoteItems, grandTotal } = getQuoteData();
-            const summaryDetails = document.getElementById('summaryDetails');
-            const summaryDiv = document.getElementById('summary');
-            
-            if (grandTotal > 0) {
-                summaryDiv.style.display = 'block';
-                summaryDetails.innerHTML = quoteItems.map(item => `
-                    <div class="summary-item">
-                        <span>${item.description} (x${item.quantity}) - Descuento: ${item.discount}</span>
-                        <span>${formatCurrency(item.total)}</span>
-                    </div>
-                `).join('');
-                document.getElementById('grandTotal').innerText = formatCurrency(grandTotal);
-            } else {
-                summaryDiv.style.display = 'none';
+            const {
+                quoteItems,
+                subtotalWithoutDiscount,
+                totalDiscountValue,
+                grandTotal
+            } = getQuoteData();
+            const summary = document.getElementById('summary');
+            if (quoteItems.length === 0) {
+                summary.innerHTML = '<em>No hay productos seleccionados.</em>';
+                return;
             }
-        }
-
-        function displayCurrentDate() {
-            const today = new Date();
-            const dateStr = today.toLocaleDateString('es-CO', { 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric', 
-                hour: '2-digit', 
-                minute: '2-digit' 
+            let html = '';
+            quoteItems.forEach(it => {
+                html += `<div class="summary-row"><div>${it.description} (x${it.quantity}) — ${it.discount}</div><div>${formatCurrency(it.total)}</div></div>`;
             });
-            document.getElementById('currentDate').innerText = `Fecha y Hora: ${dateStr}`;
+            html += `<div style="padding-top:8px;"><div style="display:flex;justify-content:space-between;"><strong>SUBTOTAL</strong><strong>${formatCurrency(subtotalWithoutDiscount)}</strong></div>`;
+            html += `<div style="display:flex;justify-content:space-between;"><strong>DESCUENTO TOTAL</strong><strong>- ${formatCurrency(totalDiscountValue)}</strong></div></div>`;
+            html += `<div class="totals"><div>TOTAL A PAGAR</div><div>${formatCurrency(grandTotal)}</div></div>`;
+            html += `<div class="note">* Incluye 3 años de servicio. Cotización válida por 30 días.</div>`;
+            summary.innerHTML = html;
         }
 
-        displayCurrentDate();
+        /* ---------- mostrar fecha ---------- */
+        function displayCurrentDate() {
+            const now = new Date();
+            const el = document.getElementById('currentDate');
+            if (el) el.innerText = now.toLocaleDateString('es-CO', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
 
-        document.getElementById('pdfButton').addEventListener('click', async () => {
-            const clientName = document.getElementById('clientName').value;
-            const clientNit = document.getElementById('clientNit').value;
-            const contactName = document.getElementById('contactName').value;
-            const contactPhone = document.getElementById('contactPhone').value;
-            const clientEmail = document.getElementById('clientEmail').value;
-            const comercialId = document.getElementById('comercialSelect').value;
+        /* ---------- Generación del PDF (UNA SOLA PÁGINA) ---------- */
+        async function generatePdf() {
+            // Validaciones
+            const contactName = (document.getElementById('contactName').value || '').trim();
+            const contactPhone = (document.getElementById('contactPhone').value || '').trim();
+            if (!contactName) {
+                alert('Por favor ingresa el Nombre de Contacto');
+                return;
+            }
+            if (!contactPhone) {
+                alert('Por favor ingresa el Celular de Contacto');
+                return;
+            }
+
+            // Datos
+            const clientName = document.getElementById('clientName').value || 'No especificado';
+            const clientNit = document.getElementById('clientNit').value || 'No especificado';
+            const clientEmail = document.getElementById('clientEmail').value || 'No especificado';
+            const comercialId = document.getElementById('comercialSelect').value || 'angela';
             const selectedComercial = comerciales[comercialId];
             const isCostoAnualChecked = document.getElementById('costoAnualCheckbox').checked;
             const uploadPdfFile = document.getElementById('uploadPdf').files[0];
 
-            if (!contactName) {
-                alert("Por favor, ingresa el Nombre de Contacto.");
-                return;
-            }
-            if (!contactPhone) {
-                alert("Por favor, ingresa el Celular de Contacto.");
-                return;
-            }
-
-            const { quoteItems, grandTotal } = getQuoteData();
-
-            if (grandTotal === 0) {
-                alert("Por favor, ingresa una cantidad para al menos un tipo de tarjeta.");
+            const {
+                quoteItems,
+                subtotalWithoutDiscount,
+                totalDiscountValue,
+                grandTotal
+            } = getQuoteData();
+            if (quoteItems.length === 0) {
+                alert('Agrega al menos un producto antes de generar la cotización.');
                 return;
             }
 
-            const quotePdf = new jsPDF();
-            let y = 20;
+            // Crear PDF en carta - TODO EN UNA PÁGINA
+            const {
+                jsPDF
+            } = window.jspdf;
+            const pdf = new jsPDF({
+                unit: 'mm',
+                format: 'letter',
+                orientation: 'portrait'
+            });
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            const marginLeft = 15;
+            const marginRight = 15;
+            const usableWidth = pageWidth - marginLeft - marginRight;
+            let y = 15;
 
-            // --- PDF Header ---
-            quotePdf.setFontSize(26);
-            quotePdf.setTextColor('#000000');
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text("iCard.", 14, y);
-            quotePdf.setFontSize(18);
-            quotePdf.setTextColor(40);
-            quotePdf.setFont(undefined, 'normal');
-            quotePdf.text("Propuesta Comercial", 196, y, { align: 'right' });
-            y += 15;
-            quotePdf.setLineWidth(0.5);
-            quotePdf.setDrawColor('#c8ff4a');
-            quotePdf.line(14, y - 8, 196, y - 8);
+            // --- Encabezado de texto "iCard." ---
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(15); // Aumento a 15 puntos
+            pdf.setTextColor(0, 0, 0);
+            pdf.text('iCard.', marginLeft, y);
 
-            // --- Client Info ---
-            quotePdf.setFontSize(11);
-            quotePdf.setTextColor(0);
-            const today = new Date();
-            const dateStr = today.toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-            
-            quotePdf.text("Empresa:", 14, y);
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text(clientName, 32, y);
-            y += 6;
-
-            quotePdf.setFont(undefined, 'normal');
-            quotePdf.text("NIT:", 14, y);
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text(clientNit, 22, y);
-            y += 6;
-            
-            quotePdf.setFont(undefined, 'normal');
-            quotePdf.text("Contacto:", 14, y);
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text(contactName, 34, y);
-            y += 6;
-            
-            quotePdf.setFont(undefined, 'normal');
-            quotePdf.text("Celular:", 14, y);
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text(contactPhone, 30, y);
-            y += 6;
-            
-            quotePdf.setFont(undefined, 'normal');
-            quotePdf.text("Email:", 14, y);
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text(clientEmail.toLowerCase(), 26, y);
-            y += 6;
-
-            quotePdf.setFont(undefined, 'normal');
-            quotePdf.text("Fecha:", 14, y);
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text(dateStr, 28, y);
-            y += 15;
-
-            // --- Table Header ---
-            quotePdf.setFillColor('#1e1e1e');
-            quotePdf.setTextColor('#c8ff4a');
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.rect(14, y, 182, 10, 'F');
-            quotePdf.text("ÍTEM", 18, y + 7);
-            quotePdf.text("CANTIDAD", 70, y + 7);
-            quotePdf.text("VR. UNITARIO", 100, y + 7);
-            quotePdf.text("DESCUENTO", 135, y + 7);
-            quotePdf.text("VALOR TOTAL", 192, y + 7, { align: 'right' });
-            y += 10;
-            
-            // --- Table Rows ---
-            quotePdf.setFont(undefined, 'normal');
-            quotePdf.setTextColor(0);
-            quoteItems.forEach((item, index) => {
-                quotePdf.setFillColor(index % 2 === 0 ? 245 : 255);
-                quotePdf.rect(14, y, 182, 10, 'F');
-                quotePdf.text(item.description, 18, y + 7);
-                quotePdf.text(item.quantity.toString(), 75, y + 7, { align: 'center' });
-                quotePdf.text(`$ ${formatNumber(item.unitPrice)}`, 115, y + 7, { align: 'center' });
-                quotePdf.text(item.discount, 145, y + 7, { align: 'center' });
-                quotePdf.text(`$ ${formatNumber(item.total)}`, 192, y + 7, { align: 'right' });
-                y += 10;
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(10); 
+            pdf.text('PROPUESTA COMERCIAL', pageWidth - marginRight, y + 2, {
+                align: 'right'
             });
 
-            y += 5;
-            quotePdf.setFontSize(14);
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text(`$ ${formatNumber(grandTotal)}`, 196, y, { align: 'right' });
-            y += 15;
+            y += 8;
+            pdf.setDrawColor(0, 0, 0);
+            pdf.setLineWidth(0.5);
+            pdf.line(marginLeft, y, pageWidth - marginRight, y);
+            y += 8;
 
-            quotePdf.setFontSize(8);
-            quotePdf.setTextColor(100);
-            quotePdf.setFont(undefined, 'normal');
-            
-            let notes = [
-                "* Incluye 3 años de servicio.",
-                "* Costo de duplicado por pérdida: $40.000.",
-                "* Envío incluido a nivel nacional (Colombia).",
-                "* Tiempo de entrega en Cali: 1-3 días hábiles.",
-                "* Cotización válida por 30 días."
+            // === INFORMACIÓN DEL CLIENTE COMPACTA ===
+            pdf.setDrawColor(0, 0, 0);
+            pdf.setLineWidth(0.3);
+            pdf.rect(marginLeft, y, usableWidth, 25);
+
+            y += 5;
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(10); 
+            pdf.text('INFORMACIÓN DEL CLIENTE', marginLeft + 2, y);
+
+            y += 5;
+            const col1X = marginLeft + 2;
+            const col2X = marginLeft + usableWidth / 2 + 2;
+
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(10); 
+
+            // Columna 1
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Empresa:', col1X, y);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(clientName.substring(0, 35), col1X + 28, y); 
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Contacto:', col1X, y + 5); 
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(contactName.substring(0, 30), col1X + 28, y + 5); 
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Email:', col1X, y + 10); 
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(clientEmail.substring(0, 35), col1X + 28, y + 10); 
+
+            // Columna 2
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('NIT:', col2X, y);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(clientNit, col2X + 15, y); 
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Teléfono:', col2X, y + 5); 
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(contactPhone, col2X + 28, y + 5); 
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('Fecha:', col2X, y + 10); 
+            pdf.setFont('helvetica', 'normal');
+            const currentDate = new Date().toLocaleDateString('es-CO', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            pdf.text(currentDate, col2X + 20, y + 10); 
+
+            y += 22;
+
+            // === TABLA COMPACTA ===
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(10); 
+            pdf.text('DETALLE DE PRODUCTOS', marginLeft, y);
+            y += 6;
+
+            // Función auxiliar para obtener el tipo de producto
+            function getProductType(productName) {
+                const mapping = {
+                    'Tarjeta Personalizada': 'personalizada',
+                    'Tarjeta Estándar': 'estandar',
+                    'Tarjeta Digital': 'digital',
+                    'Manilla NFC': 'manillaNFC',
+                    'Tag NFC': 'tagNFC',
+                    'Hablador NFC': 'habladorNFC',
+                    'Duplicado': 'duplicado',
+                    'Tarjeta Redes Sociales': 'tarjetaRedes'
+                };
+                return mapping[productName] || 'personalizada';
+            }
+
+            const tableBody = quoteItems.map(item => {
+                const productType = getProductType(item.description);
+                const basePrice = pricing[productType][0].price;
+
+                return [
+                    item.description,
+                    item.quantity.toString(),
+                    item.discount,
+                    formatCurrency(item.unitPrice),
+                    formatCurrency(item.total)
+                ];
+            });
+
+            pdf.autoTable({
+                startY: y,
+                head: [
+                    ['PRODUCTO', 'CANT.', 'DESC.', 'PRECIO UNIT.', 'SUBTOTAL']
+                ],
+                body: tableBody,
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 10, 
+                    cellPadding: 3,
+                    lineColor: [0, 0, 0],
+                    lineWidth: 0.3,
+                    textColor: [0, 0, 0]
+                },
+                headStyles: {
+                    fillColor: [0, 0, 0],
+                    textColor: [237, 255, 33],
+                    fontStyle: 'bold',
+                    fontSize: 10
+                },
+                alternateRowStyles: {
+                    fillColor: [240, 240, 240]
+                },
+                columnStyles: {
+                    0: {
+                        halign: 'left',
+                        cellWidth: 84.9
+                    },
+                    1: {
+                        halign: 'center',
+                        cellWidth: 18
+                    },
+                    2: {
+                        halign: 'center',
+                        cellWidth: 18
+                    },
+                    3: {
+                        halign: 'right',
+                        cellWidth: 30
+                    },
+                    4: {
+                        halign: 'right',
+                        cellWidth: 35
+                    }
+                },
+                margin: {
+                    left: marginLeft,
+                    right: marginRight
+                }
+            });
+
+            let finalY = pdf.lastAutoTable ? pdf.lastAutoTable.finalY + 8 : y + 8;
+
+            // === TOTALES ===
+            const summaryBoxWidth = 70;
+            const summaryBoxX = pageWidth - marginRight - summaryBoxWidth;
+
+            // Alturas de las filas
+            const rowHeight = 6; 
+            let currentY = finalY;
+
+            // Dibujar el rectángulo general
+            let boxHeight = rowHeight + (totalDiscountValue > 0 ? rowHeight : 0) + 8; 
+            pdf.setDrawColor(0, 0, 0);
+            pdf.setLineWidth(0.3);
+            pdf.rect(summaryBoxX, currentY, summaryBoxWidth, boxHeight);
+
+            // Subtotal
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(10); 
+            pdf.setTextColor(0, 0, 0);
+            pdf.text('SUBTOTAL:', summaryBoxX + 2, currentY + rowHeight / 2 + 1.5);
+            pdf.text(formatCurrency(subtotalWithoutDiscount), summaryBoxX + summaryBoxWidth - 2, currentY + rowHeight / 2 + 1.5, {
+                align: 'right'
+            });
+            currentY += rowHeight;
+            pdf.line(summaryBoxX, currentY, summaryBoxX + summaryBoxWidth, currentY);
+
+            // Descuento (si aplica)
+            if (totalDiscountValue > 0) {
+                pdf.setFont('helvetica', 'bold');
+                pdf.text('DESCUENTO:', summaryBoxX + 2, currentY + rowHeight / 2 + 1.5);
+                pdf.text(`-${formatCurrency(totalDiscountValue)}`, summaryBoxX + summaryBoxWidth - 2, currentY + rowHeight / 2 + 1.5, {
+                    align: 'right'
+                });
+                currentY += rowHeight;
+                pdf.line(summaryBoxX, currentY, summaryBoxX + summaryBoxWidth, currentY);
+            }
+
+            // Total final
+            pdf.setFillColor(0, 0, 0);
+            pdf.rect(summaryBoxX, currentY, summaryBoxWidth, 8, 'F'); 
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(10); 
+            pdf.setTextColor(237, 255, 33);
+            pdf.text('TOTAL A PAGAR:', summaryBoxX + 2, currentY + 5.5);
+            pdf.text(formatCurrency(grandTotal), summaryBoxX + summaryBoxWidth - 2, currentY + 5.5, {
+                align: 'right'
+            });
+
+            finalY = currentY + 15;
+            pdf.setTextColor(0, 0, 0);
+
+            // === TÉRMINOS COMPACTOS ===
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(10); 
+            pdf.text('TÉRMINOS Y CONDICIONES:', marginLeft, finalY);
+
+            finalY += 6;
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(10); 
+
+            const terms = [
+                '• Incluye 3 años de servicio y soporte', 
+                '• Envío gratuito nacional', 
+                '• Entrega: 1-3 días hábiles',
+                '• Cotización válida 30 días'
             ];
 
             if (isCostoAnualChecked) {
-                notes.splice(1, 0, "* Costo anual posterior a los 3 años: $50.000 C/U.");
+                terms.push('• Renovación anual posterior: $50.000 por producto');
             }
 
-            notes.forEach(note => {
-                quotePdf.text(note, 14, y);
-                y += 4;
+            terms.forEach(term => {
+                pdf.text(term, marginLeft, finalY);
+                finalY += 6; 
             });
 
-            y = quotePdf.internal.pageSize.height - 25;
-            quotePdf.setLineWidth(0.5);
-            quotePdf.setDrawColor('#c8ff4a');
-            quotePdf.line(14, y, 196, y);
-            y += 8;
-            quotePdf.setFontSize(10);
-            quotePdf.setTextColor(0);
-            quotePdf.setFont(undefined, 'bold');
-            quotePdf.text(selectedComercial.nombre, 14, y);
-            quotePdf.setFont(undefined, 'normal');
-            quotePdf.text(selectedComercial.cargo, 14, y + 5);
-            
-            const contactInfo = `${selectedComercial.email} | ${selectedComercial.telefono} | www.icardcolombia.com`;
-            quotePdf.text(contactInfo, 196, y + 2.5, { align: 'right' });
+            finalY += 6;
 
-            if (uploadPdfFile) {
-                const reader = new FileReader();
-                reader.onload = async (e) => {
-                    try {
-                        const uploadedPdfBytes = e.target.result;
-                        const finalPdf = await PDFDocument.create();
-                        
-                        const quotePdfBytes = new Uint8Array(quotePdf.output('arraybuffer'));
-                        const quoteDoc = await PDFDocument.load(quotePdfBytes);
-                        
-                        const pages = await finalPdf.copyPages(quoteDoc, quoteDoc.getPageIndices());
-                        pages.forEach(page => finalPdf.addPage(page));
+            // === CONTACTO FINAL COMPACTO ===
+            pdf.setDrawColor(0, 0, 0);
+            pdf.setLineWidth(0.5);
+            pdf.line(marginLeft, finalY, pageWidth - marginRight, finalY);
+            finalY += 6;
 
-                        const uploadedDoc = await PDFDocument.load(uploadedPdfBytes);
-                        const uploadedPages = await finalPdf.copyPages(uploadedDoc, uploadedDoc.getPageIndices());
-                        uploadedPages.forEach(page => finalPdf.addPage(page));
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(10); 
+            pdf.text('CONTACTO COMERCIAL:', marginLeft, finalY);
 
-                        const finalPdfBytes = await finalPdf.save();
-                        const blob = new Blob([finalPdfBytes], { type: 'application/pdf' });
-                        const url = URL.createObjectURL(blob);
-                        const link = document.createElement('a');
-                        link.href = url;
-                        link.download = `Cotizacion_iCard_${contactName.replace(/\s/g, '_')}.pdf`;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    } catch (error) {
-                        alert("Error al combinar los PDFs. Asegúrate de que el archivo adjunto sea un PDF válido.");
-                        console.error("Error al combinar PDFs:", error);
-                    }
-                };
-                reader.readAsArrayBuffer(uploadPdfFile);
-            } else {
-                quotePdf.save(`Cotizacion_iCard_${contactName.replace(/\s/g, '_')}.pdf`);
+            finalY += 6;
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(10); 
+            pdf.text(`${selectedComercial.nombre} - ${selectedComercial.cargo}`, marginLeft, finalY);
+            pdf.text(`${selectedComercial.email} | ${selectedComercial.telefono}`, marginLeft, finalY + 5);
+            pdf.text('www.icardcolombia.com', pageWidth - marginRight, finalY + 2, {
+                align: 'right'
+            });
+
+            // === ENLACE DE WHATSAPP ===
+            finalY += 15;
+            pdf.setFont('helvetica', 'normal');
+            pdf.setTextColor(0, 0, 255); 
+            pdf.setFontSize(10);
+            const whatsappLinkText = 'Hablar por WhatsApp';
+            const whatsappUrl = 'https://wa.link/zi43k7';
+            const linkWidth = pdf.getStringUnitWidth(whatsappLinkText) * pdf.internal.getFontSize() / pdf.internal.scaleFactor;
+            pdf.textWithLink(whatsappLinkText, marginLeft, finalY, {
+                url: whatsappUrl
+            });
+            // Restablecer el color del texto para el resto del documento
+            pdf.setTextColor(0, 0, 0);
+
+            // === EXPORTAR PDF CON MANEJO DE ERRORES MEJORADO ===
+            try {
+                const contactNameSafe = (contactName || 'Contacto').replace(/[^a-zA-Z0-9]/g, '_');
+
+                if (uploadPdfFile) {
+                    console.log('Archivo adjunto detectado. Intentando combinar PDFs...');
+                    
+                    const quotePdfBytes = await pdf.output('arraybuffer');
+                    const finalPdf = await PDFLib.PDFDocument.create();
+
+                    const quoteDoc = await PDFLib.PDFDocument.load(quotePdfBytes);
+                    const quotePages = await finalPdf.copyPages(quoteDoc, quoteDoc.getPageIndices());
+                    quotePages.forEach(p => finalPdf.addPage(p));
+
+                    const uploadedBytes = await uploadPdfFile.arraybuffer();
+                    const uploadedDoc = await PDFLib.PDFDocument.load(uploadedBytes);
+                    const uploadedPages = await finalPdf.copyPages(uploadedDoc, uploadedDoc.getPageIndices());
+                    uploadedPages.forEach(p => finalPdf.addPage(p));
+
+                    const finalBytes = await finalPdf.save();
+                    const blob = new Blob([finalBytes], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `Cotizacion_iCard_${contactNameSafe}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    alert('¡Cotización PDF generada exitosamente!');
+                } else {
+                    console.log('No se adjuntó ningún archivo. Generando solo la cotización.');
+                    pdf.save(`Cotizacion_iCard_${contactNameSafe}.pdf`);
+                    alert('¡Cotización PDF generada exitosamente!');
+                }
+
+            } catch (err) {
+                console.error('Error crítico en la generación de PDF:', err);
+                alert('Error al generar el PDF. Por favor verifica los datos e intenta nuevamente.');
             }
-        });
-    });
-</script>
+        }
 
+        /* ---------- Inicialización: eventos ---------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            displayCurrentDate();
+            const qtyInputs = document.querySelectorAll('.product input[type="number"]');
+            qtyInputs.forEach(inp => inp.addEventListener('input', updateSummary));
+            document.getElementById('costoAnualCheckbox').addEventListener('change', updateSummary);
+            document.getElementById('pdfButton').addEventListener('click', generatePdf);
+            document.getElementById('printButton').addEventListener('click', () => window.print());
+            updateSummary();
+        });
+    </script>
 </body>
 </html>
